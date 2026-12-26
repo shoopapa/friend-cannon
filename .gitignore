@@ -1,0 +1,13 @@
+/Library/
+/Build/
+/Logs/
+/Temp/
+/Obj/
+/Shots/
+/UserSettings/
+/_*
+*.log
+.DS_Store
+__pycache__
+*.csproj
+*.sln

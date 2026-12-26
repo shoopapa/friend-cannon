@@ -3,7 +3,7 @@ using System.Collections.Generic; using System.Linq; using UnityEngine; using Ra
 public class Stage5 : Stage {
     Ent moon; Rig rig; readonly List<Ent> rings = new List<Ent>(); Ent face, chest; int freed; float time, curl, fall, cool, up; bool pillow; readonly List<Flyer> riders = new List<Flyer>(); Vector3 at; Quaternion q;
     float snore, wave, tideT, sneeze, chainT; bool tideOn, guard, told; int nextChain; const float Cycle = 11; public override string Pest => "Sheep_White_01"; // he is counting them
-    bool Shut(float t) => freed > 0 && !pillow && t % Cycle > 8; public override bool BotReady(float s) => !Shut(time + s) && !Shut(time + s + .4f);
+    float rage = -99; /* two or more players: after each chain he swats for a while */ bool Shut(float t) => freed > 0 && !pillow && (t % Cycle > 8 || t < rage && t > rage - 12 * Core.Crowd); public override bool BotReady(float s) => !Shut(time + s) && !Shut(time + s + .4f);
     Ent Ring(int spot) { var r = Kit.Spawn("s5_ring", at, null, -1, "spot", spot); var g = Core.Grab(r, 4.6f, 3.1f); g.shakeEvery = 2.4f; g.done = f => Free(r); return r; }
     /// In his sleep he winds a chain round himself again.
     public override void Slip() { if (freed <= 0 || pillow || won) return; int i = rings.FindIndex(x => !x || x.gone); if (i < 0) return; rings[i] = Ring(i); freed--; chainT = 0; Core.Note("He wound a chain back around himself in his sleep", rings[i]); ((Grip)face.tag).on = false; moon.Set("curl", Mathf.Lerp(1, .35f, freed / (float)rings.Count)); Kit.Sound("ratchet", at, 2); Core.Big("groan", 0.5f, at, 2); }
@@ -26,7 +26,7 @@ public class Stage5 : Stage {
         Kit.Kind("s5_clouds", e => { const int n = 150; const float S = 760; var v = new Vector3[n * n]; var tr = new List<int>(); for (int z = 0; z < n; z++) for (int x = 0; x < n; x++) { float X = (x / (n - 1f) - .5f) * S, Z = (z / (n - 1f) - .5f) * S; float h = Mathf.PerlinNoise(X * .018f + 40, Z * .018f + 7) * 13 + Mathf.PerlinNoise(X * .05f + 3, Z * .05f + 90) * 6 + Mathf.PerlinNoise(X * .13f, Z * .13f) * 2; v[z * n + x] = new Vector3(X, -27 + h, Z); if (x < n - 1 && z < n - 1) { int i = z * n + x; tr.AddRange(new[] { i, i + n, i + 1, i + 1, i + n, i + n + 1 }); } } var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.vertices = v; m.triangles = tr.ToArray(); m.RecalculateNormals(); m.RecalculateBounds(); var g = new GameObject("clouds"); g.transform.SetParent(e.transform, false); g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = Art.Mat("#aeb8cc", .03f, 0); g.AddComponent<CloudSea>(); });
     }
     public override void Load() {
-        freed = 0; snore = 3; time = up = 0; curl = 1; fall = 0; cool = 8; pillow = false; rings.Clear(); riders.Clear(); waterY = -14; splash = "#c3cbdc"; at = new Vector3(0, 95, 190); q = Quaternion.Euler(0, 180, 0);
+        freed = 0; rage = -99; snore = 3; time = up = 0; curl = 1; fall = 0; cool = 8; pillow = false; rings.Clear(); riders.Clear(); waterY = -14; splash = "#c3cbdc"; at = new Vector3(0, 95, 190); q = Quaternion.Euler(0, 180, 0);
         Kit.Env("kloppenheim_02_puresky", 1.9f, "#c6d4f8", 24, 18, "#26304a", 70, 430, .5f, 180); 
         Kit.Spawn("s5_clouds", Vector3.zero, null, 0); Kit.Spawn("s5_isle", Vector3.zero, null, 0, "amb", "wind:.35,night:.12", "room", "none", "floor", "concrete"); Core.Cannon(new Vector3(0, 0, 4)); Core.Item("mattress", new Vector3(-7, .5f, -5), 20); Core.Item("goose", new Vector3(7, 1, -8));
         moon = Kit.Spawn("s5_moon", at, q, -1); rig = moon.GetComponentInChildren<Rig>(); int n = 4; for (int i = 0; i < n; i++) rings.Add(Ring(i)); wave = 26; tideT = 19; sneeze = 9; chainT = 0; tideOn = guard = told = false;
@@ -34,7 +34,7 @@ public class Stage5 : Stage {
         chest = Kit.Spawn("s5_spot", at, null, -1); var cg = Core.Grab(chest, 8, 1e9f); cg.on = false; cg.latch = f => { f.hold = true; if (!riders.Contains(f)) riders.Add(f); Kit.Sound("land", chest.pos, 1); Kit.Say("I have landed on the Moon", f.p.pos + Vector3.up * 3, 1.4f); };
     }
     Ent pil;
-    void Free(Ent r) { freed++; chainT = 0; r.Remove(); moon.Set("curl", Mathf.Lerp(1, .35f, freed / (float)rings.Count)); Core.Big("groan", 0.5f, moon.pos, 1.6f); Kit.Boom(r.pos, 6, 0, 0); Kit.Quake(.4f); cool = 4; if (freed >= rings.Count) { ((Grip)face.tag).on = true; Core.Big("groan", 0.5f, moon.pos, 2); } }
+    void Free(Ent r) { freed++; chainT = 0; r.Remove(); moon.Set("curl", Mathf.Lerp(1, .35f, freed / (float)rings.Count)); Core.Big("groan", 0.5f, moon.pos, 1.6f); Kit.Boom(r.pos, 6, 0, 0); Kit.Quake(.4f); cool = 4; if (Core.Crowd > 0) { rage = time + 1.2f + 12 * Core.Crowd; cool = 2; Core.Note("He swats at you in his sleep! Dodge the rocks and wait until his hand is down", moon, 5); } if (freed >= rings.Count) { ((Grip)face.tag).on = true; Core.Big("groan", 0.5f, moon.pos, 2); } }
     public override void Tick(float dt) {
         time += dt; fall = Mathf.MoveTowards(fall, 1, dt / 7); float s = Mathf.SmoothStep(0, 1, fall); var goal = Vector3.Lerp(new Vector3(0, 95, 190), new Vector3(Mathf.Sin(time * .2f) * 6, 27 - freed + Mathf.Sin(time * .4f) * 1.5f, 76), s); if (pillow) goal = new Vector3(0, 5 + up, 66); at = Vector3.Lerp(at, goal, dt * 1.5f); if (won) up += dt * (1 + up * .25f);
         var want = pillow ? Quaternion.Euler(-68, 180, 0) : Quaternion.Euler(10 + Mathf.Sin(time * .3f) * 5, 180 + 38 + Mathf.Sin(time * .23f) * 10, 58 + Mathf.Sin(time * .27f) * 6); q = Quaternion.Slerp(q, want, dt * .8f); Kit.MoveTo(moon, at, q);
@@ -48,9 +48,9 @@ public class Stage5 : Stage {
     static int Riders => Mathf.Max(1, N / 2);
     void Trouble(float dt) {
         // the free hand swats in his sleep
-        bool pre = Shut(time + .9f), g = Shut(time); if (pre && !told) { told = true; Core.Big("groan", 0.5f, at, 2); moon.Set("swat", 1); } if (!pre) told = false; if (g != guard) { guard = g; if (!g) moon.Set("swat", 0); else foreach (var x in Core.All.ToList()) if (x.mode == Mode.Cling && !x.hold && x.caught <= 0 && Random.value < .5f) Core.Catch(x); }
+        bool pre = Shut(time + .9f), g = Shut(time); if (pre && !told) { told = true; Core.Big("groan", 0.5f, at, 2); moon.Set("swat", 1); } if (!pre) told = false; if (g != guard) { guard = g; if (!g) moon.Set("swat", 0); else foreach (var x in Core.All.ToList()) if (x.mode == Mode.Cling && !x.hold && x.caught <= 0 && Random.value < (N == 1 ? .3f : .5f)) Core.Catch(x); }
         if (guard) foreach (var x in Core.All.ToList()) if (x.mode == Mode.Fly && !x.hit && (x.p.pos - at).magnitude < 21) { Core.Swat(x); Core.Note("He swats in his sleep. Wait until his hand is down again before you fire", moon); }
-        if (freed > 0 && !pillow && !Core.All.Any(x => x.mode == Mode.Cling) && (chainT += dt) > 80) Slip();
+        if (freed > 0 && !pillow && !Core.All.Any(x => x.mode == Mode.Cling) && (chainT += dt) > (N == 1 ? 110 : 80)) Slip();
         // the clouds come over the wall
         if ((wave -= dt) < 0) { wave = Mathf.Max(10, 18 - freed * 1.4f - N * .3f); Core.Surge(2.6f, "#c3cbdc"); }
         // the tide: the moon pulls everything that isn't holding on. Hum first, then up you go.

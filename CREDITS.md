@@ -90,7 +90,6 @@ CC0 recordings from Freesound.org, mostly via FSD50K (Fonseca et al.). Cuts per 
 | [166124](https://freesound.org/s/166124/) | Groan_male.wav | Adam_N | CC0 1.0 | groan |
 | [240139](https://freesound.org/s/240139/) | Yawn (Male) | Fortyseven203 | CC0 1.0 | groan |
 | [399642](https://freesound.org/s/399642/) | Sigh #1.MP3 | SoundsForHim | CC0 1.0 | groan |
-| [242690](https://freesound.org/s/242690/) | long sigh.wav | Reitanna | CC0 1.0 | groan |
 | [418853](https://freesound.org/s/418853/) | clean wet gulps.wav | Wizage | CC0 1.0 | gulp |
 | [422263](https://freesound.org/s/422263/) | Drinking water from a glass | seenms | CC0 1.0 | gulp |
 | [204336](https://freesound.org/s/204336/) | cibolo_geese05.wav | wjoojoo | CC0 1.0 | honk |
@@ -130,7 +129,6 @@ CC0 recordings from Freesound.org, mostly via FSD50K (Fonseca et al.). Cuts per 
 | [203719](https://freesound.org/s/203719/) | Laughing male.aif | bwav | CC0 1.0 | laugh_m |
 | [119459](https://freesound.org/s/119459/) | Male Laughter.wav | Eneasz | CC0 1.0 | laugh_m |
 | [380100](https://freesound.org/s/380100/) | Laughter_man_sqeeek.wav | sqeeeek | CC0 1.0 | laugh_m |
-| [368798](https://freesound.org/s/368798/) | Evil Laugh, Male 3x | Kinoton | CC0 1.0 | laugh_m |
 | [319529](https://freesound.org/s/319529/) | metal-hammer-hit-01.wav | Vehicle | CC0 1.0 | metal |
 | [104364](https://freesound.org/s/104364/) | Metal Object Soft Hits.aif | RutgerMuller | CC0 1.0 | metal |
 | [340533](https://freesound.org/s/340533/) | Metallic_Barrel_Hits_Various_2.wav | mickyman5000 | CC0 1.0 | metal |
@@ -147,18 +145,14 @@ CC0 recordings from Freesound.org, mostly via FSD50K (Fonseca et al.). Cuts per 
 | [252219](https://freesound.org/s/252219/) | clear throat2.wav | Reitanna | CC0 1.0 | mumble_f |
 | [275808](https://freesound.org/s/275808/) | Hmmmm! (Male) | GotSka81 | CC0 1.0 | mumble_m |
 | [398979](https://freesound.org/s/398979/) | uh oh | SamsterBirdies | CC0 1.0 | mumble_m |
-| [318081](https://freesound.org/s/318081/) | Sigh_2_Male | Drkvixn91 | CC0 1.0 | mumble_m |
 | [242241](https://freesound.org/s/242241/) | ShortSoftChuckle1.wav | ehohnke | CC0 1.0 | mumble_m |
 | [432095](https://freesound.org/s/432095/) | Clearing Throat | jasper_sounds | CC0 1.0 | mumble_m |
 | [323510](https://freesound.org/s/323510/) | clearing throat | yugi16dm | CC0 1.0 | mumble_m |
 | [427972](https://freesound.org/s/427972/) | male grunt.wav | lipalearning | CC0 1.0 | mumble_m |
 | [166141](https://freesound.org/s/166141/) | Laugh_male_quiet.wav | Adam_N | CC0 1.0 | mumble_m |
 | [129678](https://freesound.org/s/129678/) | crickets | FreethinkerAnon | CC0 1.0 | night |
-| [242622](https://freesound.org/s/242622/) | grunt2.wav | Reitanna | CC0 1.0 | ow_f |
-| [242623](https://freesound.org/s/242623/) | grunt.wav | Reitanna | CC0 1.0 | ow_f |
 | [346213](https://freesound.org/s/346213/) | Women gasping.wav | FloydP | CC0 1.0 | ow_f |
 | [343930](https://freesound.org/s/343930/) | yet another scream again.wav | Reitanna | CC0 1.0 | ow_f |
-| [319104](https://freesound.org/s/319104/) | Grunts.wav | AbuNijmeh | CC0 1.0 | ow_m |
 | [398734](https://freesound.org/s/398734/) | owl.wav | Anthousai | CC0 1.0 | owl |
 | [349893](https://freesound.org/s/349893/) | skin pat 4.wav | martian | CC0 1.0 | pop |
 | [349896](https://freesound.org/s/349896/) | skin pat 1.wav | martian | CC0 1.0 | pop |
@@ -189,14 +183,11 @@ CC0 recordings from Freesound.org, mostly via FSD50K (Fonseca et al.). Cuts per 
 | [376316](https://freesound.org/s/376316/) | Snoring.mp3 | hmsschoolwork2 | CC0 1.0 | snore |
 | [238358](https://freesound.org/s/238358/) | Ronquido.wav | amorralteixe | CC0 1.0 | snore |
 | [121801](https://freesound.org/s/121801/) | snore.wav | BOSS MUSIC | CC0 1.0 | snore |
-| [382591](https://freesound.org/s/382591/) | Strong wind directly on a microphone | macdaddyno1 | CC0 1.0 | snowstorm |
 | [398039](https://freesound.org/s/398039/) | water splash 2 | swordofkings128 | CC0 1.0 | splash |
 | [148317](https://freesound.org/s/148317/) | Medium Splash 1.aif | timgormly | CC0 1.0 | splash |
 | [404829](https://freesound.org/s/404829/) | Water splash | nilbul | CC0 1.0 | splash |
 | [316744](https://freesound.org/s/316744/) | Big Splash.wav | Bird_man | CC0 1.0 | splash |
 | [148972](https://freesound.org/s/148972/) | Squelch_4.wav | Adam_N | CC0 1.0 | splat |
-| [159663](https://freesound.org/s/159663/) | Watermelon_Splat3.wav | lolamadeus | CC0 1.0 | splat |
-| [402402](https://freesound.org/s/402402/) | splatter.wav | MattLeschuck | CC0 1.0 | splat |
 | [383334](https://freesound.org/s/383334/) | pukesplash.wav | DeezSoundzTho | CC0 1.0 | splat |
 | [195952](https://freesound.org/s/195952/) | swing_blood_splatter.mp3 | minian89 | CC0 1.0 | splat |
 | [186747](https://freesound.org/s/186747/) | Splash-eau-goudron2.wav | rombart | CC0 1.0 | splat |
@@ -204,7 +195,6 @@ CC0 recordings from Freesound.org, mostly via FSD50K (Fonseca et al.). Cuts per 
 | [343937](https://freesound.org/s/343937/) | pathetic squeak.wav | Reitanna | CC0 1.0 | squeak |
 | [11568](https://freesound.org/s/11568/) | squeak duck4.WAV | samplecat | CC0 1.0 | squeak |
 | [11571](https://freesound.org/s/11571/) | squeak duck7.WAV | samplecat | CC0 1.0 | squeak |
-| [24731](https://freesound.org/s/24731/) | SQUEAK3.WAV | propthis | CC0 1.0 | squeak |
 | [219673](https://freesound.org/s/219673/) | Footsteps on Concrete.mp3 | harrietniamh | CC0 1.0 | step_concrete |
 | [138095](https://freesound.org/s/138095/) | walking_footsteps_flat_shoes_tile_floor_8.wav | daboy291 | CC0 1.0 | step_concrete |
 | [353799](https://freesound.org/s/353799/) | Footsteps_6_Dirt_shoe.wav | monte32 | CC0 1.0 | step_dirt |

@@ -7,13 +7,13 @@ public class Stage2 : Stage {
     static readonly (string bone, Vector3 off)[] Spots = { ("Spine", new Vector3(.6f, 0, 2.5f)), ("Spine1", new Vector3(-.6f, .3f, 2.65f)), ("Spine2", new Vector3(.65f, .3f, 2.65f)), ("Spine2", new Vector3(-.65f, 2, 2.4f)) };
 
     float wave, warm, sew; bool guard, told; const float Cycle = 11;
-    public override string Pest => "Bird_Duck_Male_01"; bool Shut(float t) => t > 10 && (off < Buttons ? t % Cycle > 8 : t % Cycle > 8.2f); public override bool BotReady(float s) => !Shut(time + s) && !Shut(time + s + .3f);
+    public override string Pest => "Bird_Duck_Male_01"; float rage = -99; /* two or more players: after each button he crosses his arms and hails for a while */ bool Shut(float t) => t < rage && t > rage - 8 * Core.Crowd || t > 10 && (off < Buttons ? t % Cycle > 8 : t % Cycle > 8.2f); public override bool BotReady(float s) => !Shut(time + s) && !Shut(time + s + .3f);
     /// He finds a button and sews it back on: that weather is his again.
     public override void Slip() { if (off <= 0 || off >= Buttons || won) return; int i = buttons.FindIndex(x => !x || x.gone); if (i < 0) return; off--; sew = 0; Core.Note("He sewed a button back on. Don't let him rest", null); man.Set("off", off); buttons[i] = MakeButton(i); turn[i] = 0; Core.Big("metal", 0.8f, man.pos + Vector3.up * 14, 2); Core.Big("groan", 0.55f, man.pos + Vector3.up * 14, 1); if (off < 1) rain.Set("rain", 1); if (off < 2) { rain.Set("wind", 0); gustT = 0; } }
     Ent MakeButton(int k) { var b = Kit.Spawn("s2_button", new Vector3(0, -30, 46), Quaternion.Euler(0, 180, 0), -1); Kit.Scale(b, 1.3f); var g = Core.Grab(b, 3.4f, 2.7f); g.latch = f => { Core.Big("metal", 0.8f, b.pos, .8f); Kit.Sound("ow", b.pos); }; g.pull = (f, u) => turn[k] = u; g.done = f => Unbutton(k); return b; }
     /// Arms across the chest: anything flying at him is slapped away.
     void Guard(float dt) {
-        bool pre = Shut(time + .9f); if (pre && !told) { told = true; Core.Big("groan", 0.55f, man.pos + Vector3.up * 14, 1.6f); man.Set("guard", 1); } bool g = Shut(time); if (!pre) told = false; if (g != guard) { guard = g; if (!g) man.Set("guard", 0); else foreach (var x in Core.All.ToList()) if (x.mode == Mode.Cling && x.caught <= 0 && Random.value < .5f && off < Buttons) Core.Catch(x); }
+        bool pre = Shut(time + .9f); if (pre && !told) { told = true; Core.Big("groan", 0.55f, man.pos + Vector3.up * 14, 1.6f); man.Set("guard", 1); } bool g = Shut(time); if (!pre) told = false; if (g != guard) { guard = g; if (!g) man.Set("guard", 0); else foreach (var x in Core.All.ToList()) if (x.mode == Mode.Cling && x.caught <= 0 && Random.value < .5f + .1f * Core.Crowd && off < Buttons) Core.Catch(x); }
         if (guard) { var c = man.pos + Vector3.up * 15 + Vector3.back * 3; foreach (var x in Core.All.ToList()) if (x.mode == Mode.Fly && !x.hit && (x.p.pos - c).magnitude < 9) { Core.Swat(x); Core.Note("He slaps you away while his arms are crossed. Fire when he opens them", man); man.Set("flinch", ++flinches); } }
     }
     class ManView : View {
@@ -95,7 +95,7 @@ public class Stage2 : Stage {
     }
     Ent ground;
     public override void Load() {
-        off = casts = flinches = 0; time = suckT = flinchCool = calm = sink = gust = gustT = 0; hailCool = 9; boltCool = 3; sucking = sheltered = false; brolly = null; buttons.Clear(); turn.Clear(); later.Clear(); waterY = -3; splash = "#8d9c9c";
+        off = casts = flinches = 0; rage = -99; time = suckT = flinchCool = calm = sink = gust = gustT = 0; hailCool = 9; boltCool = 3; sucking = sheltered = false; brolly = null; buttons.Clear(); turn.Clear(); later.Clear(); waterY = -3; splash = "#8d9c9c";
         Kit.Env("quarry_cloudy", 2.2f, "#d5e0ea", 36, 40, "#68747b", 25, 240, .75f); 
         ground = Kit.Spawn("s2_quarry", Vector3.zero, null, 0, "amb", "rain:.4,wind:.25,thunder*22:.4", "room", "mountains", "floor", "gravel"); Kit.Spawn("s2_jetty", Vector3.zero, null, 0); rain = Kit.Spawn("s2_rain", Vector3.zero, null, 0, "rain", 1); Core.Cannon(new Vector3(0, 0, 3.5f));
         Core.Item("umbrella", new Vector3(7, 1, -8)); Core.Item("goose", new Vector3(-4.5f, 1, -10), 150); Core.Item("propane", new Vector3(-7.5f, 1, -6.5f));
@@ -104,7 +104,7 @@ public class Stage2 : Stage {
         zone = null;
     }
     void Unbutton(int k) {
-        if (won) return; var b = buttons[k]; var at = b.pos; off++; sew = 0; man.Set("off", off); var l = Kit.Spawn("s2_loose", at + Vector3.back * 2, b.transform.rotation, 25); l.rb.linearVelocity = new Vector3(Random.Range(-5f, 5f), 9, -9); l.rb.angularVelocity = Random.insideUnitSphere * 12; b.Remove();
+        if (won) return; var b = buttons[k]; var at = b.pos; off++; sew = 0; man.Set("off", off); if (Core.Crowd > 0) { rage = time + 1.2f + 8 * Core.Crowd; hailCool = 1.4f; Core.Note("That made him angry! Dodge the hail and wait until he opens his arms", man, 5); } var l = Kit.Spawn("s2_loose", at + Vector3.back * 2, b.transform.rotation, 25); l.rb.linearVelocity = new Vector3(Random.Range(-5f, 5f), 9, -9); l.rb.angularVelocity = Random.insideUnitSphere * 12; b.Remove();
         Kit.Puff(at + Vector3.back, "#2b333b", 5, 22); Kit.Fx("lightning", at + Vector3.up * 9); Kit.Sound("whoosh", at, 1.5f); Core.Big("groan", 0.55f, at, 1.5f); Kit.Quake(.4f); man.Set("flinch", ++flinches);
         if (off == 1) rain.Set("rain", 2); if (off == 2) gustT = 0; if (off == 3) hailCool = 2; if (off >= Buttons) { suckT = 0; zone = Kit.Spawn("s2_spot", at, null, -1); var g = Core.Grab(zone, 5.2f); g.enter = Offer; Kit.Env("quarry_cloudy", 1.1f, "#c9d6e2", 35, 30, "#5d6971", 25, 230, .7f); Core.Big("inhale", 0.55f, at, 2); }
         else hailCool = Mathf.Min(hailCool, 5);
@@ -143,7 +143,7 @@ public class Stage2 : Stage {
         // the wind he let out: long gusts, first one way and then the other
         if (off >= 2 && off < Buttons) { gustT -= dt; if (gustT < 0) { gustT = 7; gust = gust > 0 ? -1 : 1; Kit.Sound("whoosh", Core.basePos + Vector3.right * -gust * 10, 1.5f); } float k = gustT > 6 ? (7 - gustT) : gustT < 3 ? 0 : 1; rain.Set("wind", Mathf.Round(gust * k * 10)); if (k > 0) { Blow(Vector3.right * gust * k * (13 + Mathf.Min(N, 6)), dt); if (Random.value < dt * 8) Kit.Puff(new Vector3(-gust * 11, 1, Random.Range(-10f, 10f)), "#8f9aa2", 1.6f, 2); } }
         Guard(dt); if (off > 0 && off < Buttons && !Core.All.Any(x => x.mode == Mode.Cling) && (sew += dt) > 80) Slip(); if ((wave -= dt) < 0) { wave = Mathf.Max(10, 19 - off * 1.5f - N * .5f); Core.Surge(2.8f, "#93a3a3"); }
-        hailCool -= dt; if (hailCool < 0) { hailCool = off >= 3 ? Mathf.Max(3, 5.5f - N * .3f) : Mathf.Max(4, 6.5f - N * .3f); Hail(off >= 3 ? 2 + N : 1 + (N + off) / 2); }
+        hailCool -= dt; if (hailCool < 0) { hailCool = (off >= 3 ? Mathf.Max(3, 5.5f - N * .3f) : Mathf.Max(4, 6.5f - N * .3f)) * (1 - .05f * Core.Crowd) * (time < rage ? .75f : 1); Hail(off >= 3 ? 2 + N : 1 + (N + off) / 2); }
         if (off >= Buttons) {
             suckT += dt; bool now = suckT % 9 > 3 && suckT % 9 < 7.5f; if (now != sucking) { sucking = now; man.Set("suck", now ? 1 : 0); if (now) Core.Big("groan", 0.55f, zone.pos, 1.3f); else { Kit.Sound("whoosh", zone.pos, 2); Kit.Puff(zone.pos + Vector3.back * 2, "#4c5761", 5, 16); hailCool = Mathf.Min(hailCool, .3f); } }
             rain.Set("wind", 0); if (sucking) { Blow((zone.pos - Core.basePos).normalized * 16, dt); if (Random.value < dt * 1.6f) Core.Big("inhale", 0.55f, zone.pos, 2); }

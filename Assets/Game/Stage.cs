@@ -71,7 +71,7 @@ public static class Shape {
         g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localEulerAngles = rot; return g;
     }
     /// A coarser mesh for something seen from far away (n = how many times halved), without small-lamp shadows of its own if far.
-    public static GameObject Far(GameObject o, int n, bool shadow = true) { foreach (var r in o.GetComponentsInChildren<MeshRenderer>()) { r.forceMeshLod = (short)n; if (!shadow) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } return o; }
+    public static GameObject Far(GameObject o, int n, bool shadow = true) { foreach (var r in o.GetComponentsInChildren<MeshRenderer>()) { var ms = r.GetComponent<MeshFilter>()?.sharedMesh; r.forceMeshLod = (short)(Gfx.tier == 0 && ms ? Mathf.Clamp(n + 1, n, Mathf.Max(n, ms.lodCount - 1)) : n); if (!shadow) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } return o; }
     /// Fixed scenery made of hundreds of small boxes becomes one mesh per material. Colliders stay. Call it last in the kind builder. Leaves out: things in skip, big scans (they have their own detail levels), and anything with a script.
     public static void Bake(Transform root, HashSet<Renderer> skip = null) {
         var groups = new Dictionary<(Material, UnityEngine.Rendering.ShadowCastingMode, int), List<MeshFilter>>(); var inv = root.worldToLocalMatrix;

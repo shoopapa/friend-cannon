@@ -37,7 +37,7 @@ public static class Art {
     /// extra grade per game, everyone: exposure stops, contrast, saturation, tint
     public static void Grade(float exposure = .25f, float contrast = 8, float saturation = -6, string tint = "#ffffff") { if (col == null) return; col.postExposure.value = exposure; col.contrast.value = contrast; col.saturation.value = saturation; col.colorFilter.value = G.Hex(tint); }
     /// A lamp. Keep it to about 8 near each other; shadows on 1-2.
-    public static Light Lamp(Transform parent, Vector3 pos, string color, float power = 4, float range = 10, bool shadows = false) { var l = new GameObject("lamp").AddComponent<Light>(); l.transform.SetParent(parent, false); l.transform.localPosition = pos; l.type = LightType.Point; l.color = G.Hex(color); l.intensity = power; l.range = range; l.shadows = shadows ? LightShadows.Soft : LightShadows.None; return l; }
+    public static Light Lamp(Transform parent, Vector3 pos, string color, float power = 4, float range = 10, bool shadows = false) { var l = new GameObject("lamp").AddComponent<Light>(); l.transform.SetParent(parent, false); l.transform.localPosition = pos; l.type = LightType.Point; l.color = G.Hex(color); l.intensity = power; l.range = range; l.shadows = shadows && Gfx.tier > 0 ? LightShadows.Soft : LightShadows.None; return l; }
 }
 /// Works on every machine. Drive it from a View (or once, in the kind builder).
 public class Rig : MonoBehaviour {

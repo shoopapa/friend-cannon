@@ -66,15 +66,15 @@ public class Stage3 : Stage {
 
     public override void Slip() { if (mode == M.Fly && told > 0 && !won) { told--; pilot.Set("told", told); SayHim("As I was saying. An aeroplane."); } }
     // ---------- on the ice: both wings have to come down at the same time before he can see the goose ----------
-    void Ear() { var g = Core.Grab(ear, 4, 2.9f); g.shakeEvery = 2.6f; g.latch = f => { Kit.Say(told == 0 ? "Sir." : "Sir. Again.", ear.pos + Vector3.up * 1.6f, .7f); Kit.Sound("mumble", ear.pos); nextSay = Time.time + .9f; }; g.pull = (f, k) => { if (Time.time < nextSay) return; nextSay = Time.time + 1.1f; line = line % (Lines.Length - 1) + 1; Kit.Say(Lines[line], ear.pos + Vector3.up * 1.6f, .7f); Kit.Sound("mumble", ear.pos, 1.2f); }; g.done = f => Tell(); }
-    void Cuff(int i) { var h = Kit.Spawn("s3_ear", new Vector3(0, -40, 48), null, -1); cuffs[i] = h; var g = Core.Grab(h, 4.2f, 2.1f); g.shakeEvery = 3; g.latch = f => { Kit.Say("Let go of my wing.", pilot.pos + Vector3.up * 10, 1.5f); }; g.done = f => { pinned[i] = 60; pinner[i] = f; Core.Big("groan", 0.6f, h.pos, 1.5f); Kit.Quake(.3f); if (Folded) Fold(); }; }
+    void Ear() { var g = Core.Grab(ear, 4, 2.9f); g.shakeEvery = 2.6f - 1.2f * Core.Crowd; g.latch = f => { Kit.Say(told == 0 ? "Sir." : "Sir. Again.", ear.pos + Vector3.up * 1.6f, .7f); Kit.Sound("mumble", ear.pos); nextSay = Time.time + .9f; }; g.pull = (f, k) => { if (Time.time < nextSay) return; nextSay = Time.time + 1.1f; line = line % (Lines.Length - 1) + 1; Kit.Say(Lines[line], ear.pos + Vector3.up * 1.6f, .7f); Kit.Sound("mumble", ear.pos, 1.2f); }; g.done = f => Tell(); }
+    void Cuff(int i) { var h = Kit.Spawn("s3_ear", new Vector3(0, -40, 48), null, -1); cuffs[i] = h; h.Set("mark", "sleeve"); var g = Core.Grab(h, 4.2f, 2.1f); g.shakeEvery = 3; g.latch = f => { Kit.Say("Let go of my wing.", pilot.pos + Vector3.up * 10, 1.5f); }; g.done = f => { pinned[i] = 60; pinner[i] = f; Core.Big("groan", 0.6f, h.pos, 1.5f); Kit.Quake(.3f); if (Folded) Fold(); }; }
     void Fold() { folded = 60; pilot.Set("fold", 1); ((Grip)face.tag).on = true; SayHim("Who has taken my wings."); Kit.Quake(.7f); foreach (var f in pinner) if (f != null && f.mode == Mode.Cling) Core.Reel(f); }
     void Unpin(int i) { pinned[i] = 0; if (pinner[i] != null && pinner[i].mode == Mode.Cling && pinner[i].hold) { pinner[i].hold = false; Core.Shake(pinner[i], new Vector3(0, 12, -16)); } pinner[i] = null; if (cuffs[i]) { var g = (Grip)cuffs[i].tag; g.work = 0; g.on = true; } Kit.Sound("whoosh", pilot.pos, 1.5f); }
     void TakeOff() { for (int i = 0; i < 2; i++) { if (pinned[i] > 0) Unpin(i); foreach (var x in Core.All.ToList()) if (x.mode == Mode.Cling && x.grip == cuffs[i]) Core.Shake(x, new Vector3(0, 12, -16)); if (cuffs[i]) cuffs[i].Remove(); } ((Grip)face.tag).on = false; Kit.MoveTo(face, new Vector3(0, -40, 48)); mode = M.Fly; told = 2; Core.Note("Too slow, he took off again! Tell him once more", null); pilot.Set("told", 2); pilot.Set("m", 0); pilot.Set("wind", 0); wind = 0; cracked = stopped = false; earBack = 2; ear = Kit.Spawn("s3_ear", pilot.pos, null, -1); Ear(); ((Grip)ear.tag).on = false; ph = Mathf.PI * 4 - .4f; cool = 4; SayHim("Wheels up."); Core.Big("propeller", 0.8f, pilot.pos, 2); Kit.Quake(.8f); }
     public override void Load() {
         junk.Clear(); sob = 0; mode = M.Fly; told = line = 0; dived = -1; ph = mt = low = wind = engine = nextSay = remark = earBack = 0; cool = 9; cracked = stopped = false; goose = null; from = Vector3.zero; dir = Vector3.right; q = Quaternion.identity; waterY = Ice; splash = "#f2f7fc";
         Kit.Env("winter_lake_01", 2.1f, "#ffcfa0", 17, 48, "#8493a4", 60, 340, .55f, 0); 
-        lake = Kit.Spawn("s3_lake", Vector3.zero, null, 0); Kit.Spawn("s3_deck", Vector3.zero, null, 0, "amb", "wind:.3,snowstorm:.3", "room", "mountains", "floor", "wood"); Core.Cannon(new Vector3(0, 0, 3.5f));
+        lake = Kit.Spawn("s3_lake", Vector3.zero, null, 0); Kit.Spawn("s3_deck", Vector3.zero, null, 0, "amb", "wind:.55", "room", "mountains", "floor", "wood"); Core.Cannon(new Vector3(0, 0, 3.5f));
         Core.Item("goose", new Vector3(-5, 1, -8), 150); Core.Item("umbrella", new Vector3(7, 1, -7));
         pilot = Kit.Spawn("s3_pilot", FlyPos(0), Prone(FlyPos, 0), -1, "m", 0); ear = Kit.Spawn("s3_ear", FlyPos(0), null, -1); face = Kit.Spawn("s3_face", new Vector3(0, -40, 48), null, -1);
         wave = 20; off = 0; folded = 0; for (int i = 0; i < 2; i++) { cuffs[i] = null; pinned[i] = 0; pinner[i] = null; } Ear();
@@ -82,7 +82,7 @@ public class Stage3 : Stage {
     }
     Ent lake; void SayHim(string s, float size = 3) { Kit.Say(s, pilot.pos + Vector3.up * 8, size * .6f); Core.Big("groan", 0.6f, pilot.pos, 1.2f); }
     void Tell() {
-        told++; pilot.Set("told", told); SayHim(Denials[Mathf.Min(told, 3) - 1]); Core.Big("cough", 0.65f, pilot.pos, 1.8f); Kit.Puff(ear.pos, "#55565a", 3, 12); cool = 5; earBack = 3.5f; if (told < 3) return;
+        told++; pilot.Set("told", told); SayHim(Denials[Mathf.Min(told, 3) - 1]); Core.Big("cough", 0.65f, pilot.pos, 1.8f); Kit.Puff(ear.pos, "#55565a", 3, 12); cool = 5; earBack = 3.5f + 2.5f * Core.Crowd; if (told < 3) return;
         from = FlyPos(ph); mode = M.Crash; pilot.Set("loop", ""); mt = 0; pilot.Set("m", 1); Core.Big("propeller", 0.8f, pilot.pos, 2);
     }
     bool Face(string what, Flyer f, Ent item) {
@@ -109,7 +109,7 @@ public class Stage3 : Stage {
         var g = (Grip)ear.tag; if (!g.on && (earBack -= dt) < 0) { g.work = 0; g.need = 2.9f; g.on = true; Kit.Sound("pop", ear.pos, 1.2f); }
         int lap = Mathf.FloorToInt(ph * .5f / (2 * Mathf.PI)); if (k > .08f && dived != lap) { dived = lap; Core.Big("propeller", 0.8f, p, 2); SayHim("Cleared to land."); Core.Note("He is flying right over the deck! Get out from under him, or hold on to the cannon", pilot, 5); }
         if (k > .75f) { foreach (var x in Kit.players.ToList()) if (Core.F(x).mode == Mode.Deck && x.up && x.grounded && Core.F(x).heave == null && Mathf.Abs(x.pos.x - p.x) < 4) { Core.Hurt(x, new Vector3(dir.x * 9, 6, Random.Range(-4f, 1f)), 1.8f); Kit.Sound("whoosh", x.pos, 1.2f); } if (Random.value < dt * 14) Kit.Puff(new Vector3(p.x, .4f, Random.Range(-9f, 9f)), "#f2f7fc", 2.2f, 4); }
-        cool -= dt; if (cool < 0 && k <= 0) { cool = Mathf.Max(2.6f, 6 - N * .35f - told * .7f); Kit.Say("Your luggage.", p + Vector3.down * 3, 1.5f); Kit.Sound("whoosh", p, 1.4f); int n = 1 + (N + told) / 2; for (int i = 0; i < n; i++) Throw("s3_case", p + Vector3.down * 4 + dir * (i * 3 - 3), 2.7f + i * .3f); }
+        cool -= dt; if (cool < 0 && k <= 0) { cool = Mathf.Max(2.6f, 6 - N * .35f - told * .7f) * (1 - .35f * Core.Crowd); Kit.Say("Your luggage.", p + Vector3.down * 3, 1.5f); Kit.Sound("whoosh", p, 1.4f); int n = 1 + (N + told) / 2; for (int i = 0; i < n; i++) Throw("s3_case", p + Vector3.down * 4 + dir * (i * 3 - 3), 2.7f + i * .3f); }
     }
     void Crashing(float dt) {
         var p = CrashPos(mt); if (mt < 4.6f) q = Quaternion.Slerp(q, Prone(CrashPos, mt), dt * 5); else if (mt > 5.4f) { if (!stopped) { stopped = true; pilot.Set("m", 2); SayHim("Perfect landing."); } q = Quaternion.Slerp(q, Facing, dt * 4); } Kit.MoveTo(pilot, p, q); Kit.MoveTo(ear, p + q * EarAt, q);
@@ -124,7 +124,7 @@ public class Stage3 : Stage {
         pilot.Set("pin", (pinned[0] > 0 ? 1 : 0) + (pinned[1] > 0 ? 2 : 0));
         if (folded > 0) { if ((folded -= dt) <= 0) { pilot.Set("fold", 0); ((Grip)face.tag).on = false; Unpin(0); Unpin(1); SayHim("Ah. There they are."); } } else { if (!Core.All.Any(x => x.mode == Mode.Cling)) off += dt; if (off > 85 && off - dt <= 85) SayHim("Runway clear."); if (off > 90) { pilot.Set("pin", 0); TakeOff(); return; } if (off > 83) Kit.Quake(.15f); }
         if (mt % 11 < dt) SayHim(Random.value < .5f ? "Requesting take-off." : "Have you ever seen anything fly? Like this.", 2.5f);
-        cool -= dt; if (cool < 1.1f && wind == 0) { wind = 1; pilot.Set("wind", 1); Core.Big("groan", 0.6f, p, 1.6f); Core.Big("ice", 0.6f, p, .8f); } if (cool < 0) { cool = Mathf.Max(2.8f, 5.5f - N * .3f); wind = 0; pilot.Set("wind", 0); int n = 1 + N / 2; for (int i = 0; i < n; i++) Throw("s3_slab", p + new Vector3(-4 + i * 2.6f, 9, -4), 2.5f + i * .3f); }
+        cool -= dt; if (cool < 1.1f && wind == 0) { wind = 1; pilot.Set("wind", 1); Core.Big("groan", 0.6f, p, 1.6f); Core.Big("ice", 0.6f, p, .8f); } if (cool < 0) { cool = Mathf.Max(2.8f, 5.5f - N * .3f) * (1 - .2f * Core.Crowd); wind = 0; pilot.Set("wind", 0); int n = 1 + N / 2; for (int i = 0; i < n; i++) Throw("s3_slab", p + new Vector3(-4 + i * 2.6f, 9, -4), 2.5f + i * .3f); }
     }
     static float S(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
     float sob;

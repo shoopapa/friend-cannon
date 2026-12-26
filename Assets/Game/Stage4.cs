@@ -15,7 +15,7 @@ public class Stage4 : Stage {
     readonly List<Ent> houses = new List<Ent>(); readonly List<Shock> shocks = new List<Shock>(); readonly List<Meal> meals = new List<Meal>(); readonly HashSet<int> leads = new HashSet<int>();
     Ent tie; int first, verses, eaten; float time, clock, breath, end, spit, honk, crash; bool breathed, sung, gifts, clapped; Vector3 soloAt;
     bool Finale => Enumerable.Range(0, 5).All(i => quiet[i]);
-    int NeedFriends => N >= 4 ? 3 : N >= 2 ? 2 : 1;
+    int NeedFriends => N >= 4 ? 4 : N >= 2 ? 2 : 1;
 
     // ---------- looks ----------
     static void Thing(Transform t, string what, bool solid, float glow) {
@@ -125,7 +125,7 @@ public class Stage4 : Stage {
     void Home(Vector3 top, float yaw, float w, float h, float d, int seed, bool flat, bool clear = false) => houses.Add(Kit.Spawn("s4_house", top, Quaternion.Euler(0, yaw, 0), 0, "x", w, "h", h, "z", d, "seed", seed, "flat", flat ? 1 : 0, "clear", clear ? 1 : 0));
 
     float wokeAt, wave, duet; int widow = -1; static int Mate(int i) => i == 4 ? -1 : i ^ 1; // they sing in pairs: silence one and the other wakes him, unless they go too
-     float Len => Mathf.Max(5.2f, 7.4f - N * .3f); public override string Pest => "Goat_Brown_01";
+     float Len => 7.1f + 2.5f * Core.Crowd; public override string Pest => "Goat_Brown_01";
     bool Open(int i) => i == Solo ? !Finale || clock > .8f : leads.Contains(i) && clock > -.5f && clock < (N > 2 ? 3.5f : 4.3f);
     public override bool BotJump(Player p) { foreach (var s in shocks) { float d = s.at - time; if (d > 0 && d < .3f && Mathf.Repeat(s.at * 3.7f + p.index * .37f, 1) < .75f) return true; } return false; }
     public override bool BotReady(float s) { int t = Target; if (t == Solo) return clock + s > 2; float c = clock + s; if (c > Len) c -= Len; return leads.Contains(t) && (c > .4f && c < 1.15f || c > 2.3f && c < 3.1f) && clock > -3; }
@@ -145,7 +145,7 @@ public class Stage4 : Stage {
         Hush(i); return true;
     }
     void Hush(int i) {
-        bool open = singers[i].Num("jaw") > .5f; quiet[i] = true; quietAt[i] = time; ((Grip)mouths[i].tag).on = false; var at = mouths[i].pos; var s = singers[i]; s.Set("quiet", 1); s.Set("sing", 0); s.Set("jaw", 0); s.Set("lit", 0); leads.Clear(); verses = 0; clock = open ? -2.5f : -1.5f; shocks.RemoveAll(x => !x.big); Kit.Quake(.35f);
+        bool open = singers[i].Num("jaw") > .5f; quiet[i] = true; quietAt[i] = time; ((Grip)mouths[i].tag).on = false; var at = mouths[i].pos; var s = singers[i]; s.Set("quiet", 1); s.Set("sing", 0); s.Set("jaw", 0); s.Set("lit", 0); leads.Clear(); verses = 0; clock = (open ? -2.5f : -1.5f) - 3.2f * Core.Crowd; if (Core.Crowd > 0 && i != Solo) Pots(mouths[Solo].pos); shocks.RemoveAll(x => !x.big); Kit.Quake(.35f);
         switch (Want[i]) {
             case "mattress": Core.Big("mumble", 0.6f, at, 2); Kit.Puff(at, "#e8e0d0", 2, 14); break;
             case "umbrella": Kit.Sound("boing", at, 1.5f); Core.Big("mumble", 0.6f, at, 1.6f); break;
@@ -175,7 +175,7 @@ public class Stage4 : Stage {
         foreach (var p in Kit.players.ToList()) if (Core.F(p).mode == Mode.Deck && p.up && Core.F(p).heave == null && p.grounded && !Sheltered(p, s.from)) Core.Hurt(p, d * (s.big ? 9 : 6.5f) + Vector3.up * 5, s.big ? 2 : 1.4f);
     }
     void Pots(Vector3 from) {
-        int n = 1 + N / 3; for (int i = 0; i < n; i++) { var a = from + new Vector3(Random.Range(-3f, 3f), 4, -5); var b = Kit.Spawn("s4_pot", a, Random.rotation, 20); b.rb.linearDamping = 0; b.rb.linearVelocity = Lob(a, Core.Aim(2.8f + i * .3f), 2.8f + i * .3f); b.rb.angularVelocity = Random.insideUnitSphere * 6; b.onHit = (o, sp, at) => { if (b.gone || o.kind == "s4_singer" || o.kind == "s4_pot") return; Core.Blast(at, 4, 9); Kit.Burst(at, "#a8705a", 24); b.Remove(); }; }
+        int n = 1 + N / 2; for (int i = 0; i < n; i++) { var a = from + new Vector3(Random.Range(-3f, 3f), 4, -5); var b = Kit.Spawn("s4_pot", a, Random.rotation, 20); b.rb.linearDamping = 0; b.rb.linearVelocity = Lob(a, Core.Aim(2.8f + i * .3f), 2.8f + i * .3f); b.rb.angularVelocity = Random.insideUnitSphere * 6; b.onHit = (o, sp, at) => { if (b.gone || o.kind == "s4_singer" || o.kind == "s4_pot") return; Core.Blast(at, 4, 9); Kit.Burst(at, "#a8705a", 24); b.Remove(); }; }
     }
     public override void Tick(float dt) {
         time += dt; clock += dt;
@@ -195,7 +195,8 @@ public class Stage4 : Stage {
     /// One verse: 0..1.4 breathe in, 1.4..3.8 sing (the wave leaves at 1.5), then a rest.
     void Choir() {
         var alive = Enumerable.Range(0, 5).Where(i => !quiet[i]).ToList(); if (widow >= 0) { duet -= Time.fixedDeltaTime; int m = Mate(widow); if (quiet[m] || !quiet[widow]) widow = -1; else { if (duet < 5 && duet + Time.fixedDeltaTime >= 5) { Kit.Fx("tell", mouths[m].pos); Core.Big("inhale", 0.6f, mouths[m].pos, 2.5f); } if (duet <= 0) { int k = widow; widow = -1; Wake(k); } } }
-        float len = Len; if ((wave -= Time.fixedDeltaTime) < 0) { wave = Mathf.Max(11, 19 - quiet.Count(x => x) * 1.6f); Core.Surge(3, "#6f6a66"); }
+        float len = Len; if ((wave -= Time.fixedDeltaTime) < 0) { wave = Mathf.Max(11, 19 - quiet.Count(x => x) * 1.6f) - 3 * Core.Crowd; Core.Surge(3, "#6f6a66"); }
+        bool Now(float t) => clock > t && clock - Time.fixedDeltaTime <= t; if (N > 1 && Now(len - 1) || N > 3 && (Now(4.6f) || Now(6.6f))) foreach (var i in leads) Pots(mouths[i].pos); // a busy crew gets flowerpots in the rests too
         if (clock > len) { clock = 0; if (++verses >= 4) { verses = 0; first++; leads.Clear(); } }
         if (leads.Count == 0) { int a = widow >= 0 ? Mate(widow) : alive[first % alive.Count]; leads.Add(a); int m = Mate(a); if (N >= 2 && m >= 0 && !quiet[m]) leads.Add(m); breathed = sung = false; }
         if (clock < 0 || clock < .2f) breathed = sung = false; bool inhale = clock > 0 && clock < 1.4f, sing = clock >= 1.4f && clock < 3.8f;
